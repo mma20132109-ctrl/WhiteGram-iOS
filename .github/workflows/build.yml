@@ -50,11 +50,22 @@ jobs:
           echo "APP_VERSION=$(echo $APP_VERSION)" >> $GITHUB_ENV
 
           python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
+
+          # Re-sign the bundled fake provisioning profiles with the CI certificate and
+          # refresh their expiry; the upstream templates may already be expired.
+          RENEWED_CODESIGNING_PATH="build/fake-codesigning-renewed"
+          mkdir -p "$RENEWED_CODESIGNING_PATH/profiles" "$RENEWED_CODESIGNING_PATH/certs"
+          cp -R build-system/fake-codesigning/certs/. "$RENEWED_CODESIGNING_PATH/certs/"
+          python3 -u build-system/Make/Make.py generate-verification-profiles \
+            --configurationPath="build-system/appstore-configuration.json" \
+            --codesigningInformationPath=build-system/fake-codesigning \
+            --destination="$RENEWED_CODESIGNING_PATH/profiles"
+
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="$BAZEL_USER_ROOT" \
             build \
             --configurationPath="build-system/appstore-configuration.json" \
-            --codesigningInformationPath=build-system/fake-codesigning \
+            --codesigningInformationPath="$RENEWED_CODESIGNING_PATH" \
             --configuration=release_arm64 \
             --buildNumber="$BUILD_NUMBER"
 
