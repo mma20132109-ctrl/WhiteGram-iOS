@@ -108,7 +108,7 @@ def locate_bazel(base_path, cache_host_or_path, cache_dir):
         call_executable([
             'curl',
             '-L',
-            'https://github.com/bazelbuild/bazel/releases/download/{version}/{name}'.format(
+            'https://releases.bazel.build/{version}/release/{name}'.format(
                 version=versions.bazel_version,
                 name=bazel_name
             ),
