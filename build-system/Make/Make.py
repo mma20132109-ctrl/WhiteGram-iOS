@@ -609,6 +609,8 @@ def build(bazel, arguments):
     )
 
     bazel_command_line.set_configuration(arguments.configuration)
+    if arguments.configuration in ('debug_sim_arm64', 'release_sim_arm64'):
+        bazel_command_line.set_disable_provisioning_profiles()
     bazel_command_line.set_build_number(arguments.buildNumber)
     bazel_command_line.set_custom_target(arguments.target)
     bazel_command_line.set_continue_on_error(arguments.continueOnError)
